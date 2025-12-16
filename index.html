@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellington | Dev Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CONFIGURAÇÕES GERAIS E VARIÁVEIS DE CORES --- */
+        :root {
+            /* TEMA CLARO (Padrão) */
+            --bg-color: #f0f9ff;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #0c4a6e;
+            --text-muted: #64748b;
+            
+            /* Gradiente Azul Vibrante */
+            --primary-gradient: linear-gradient(135deg, #0ea5e9, #2563eb); 
+            --primary-solid: #0ea5e9;
+            --secondary-solid: #2563eb;
+            
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --border: 1px solid rgba(14, 165, 233, 0.2);
+            --shadow: 0 10px 30px rgba(14, 165, 233, 0.15);
+            --overlay-color: rgba(240, 249, 255, 0.85);
+
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        /* --- TEMA ESCURO --- */
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.9);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            
+            --nav-bg: rgba(15, 23, 42, 0.85);
+            --border: 1px solid rgba(255, 255, 255, 0.1);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --overlay-color: rgba(15, 23, 42, 0.9);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* --- IMAGEM DE FUNDO FIXA --- */
+        .fixed-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover; background-position: center; z-index: -2;
+        }
+
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay-color); z-index: -1; backdrop-filter: blur(5px);
+            transition: background-color 0.3s ease;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* --- MENU FLUTUANTE --- */
+        nav {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--nav-bg); backdrop-filter: blur(15px);
+            padding: 12px 30px; border-radius: 50px; border: var(--border);
+            display: flex; align-items: center; gap: 30px; z-index: 1000;
+            box-shadow: var(--shadow); width: max-content;
+            transition: background-color 0.3s ease, border 0.3s ease;
+        }
+
+        .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; margin-right: 10px; }
+        .logo span { background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .nav-links { display: flex; gap: 20px; align-items: center;}
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary-solid); }
+
+        .theme-btn {
+            background: none; border: none; cursor: pointer; color: var(--text-muted);
+            font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+            transition: 0.3s; padding: 5px;
+        }
+        .theme-btn:hover { color: var(--primary-solid); transform: rotate(15deg); }
+
+        /* --- HERO SECTION --- */
+        .hero { min-height: 90vh; display: flex; align-items: center; padding-top: 100px; }
+        .hero-content { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 60px; width: 100%; }
+
+        .hero-text { flex: 1.2; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+        .hero-text h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 15px; }
+
+        .typing-effect {
+            display: inline-block; background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            border-right: 3px solid var(--secondary-solid); white-space: nowrap; overflow: hidden;
+            animation: typing 3.5s steps(30, end), blink .75s step-end infinite; padding-right: 5px;
+        }
+        @keyframes typing { from { width: 0; } to { width: 100%; } }
+        @keyframes blink { from, to { border-color: transparent; } 50% { border-color: var(--secondary-solid); } }
+
+        .hero-text p { max-width: 600px; margin-bottom: 30px; color: var(--text-muted); font-size: 1.1rem; }
+        .highlight { color: var(--text-main); font-weight: 600; border-bottom: 2px solid var(--primary-solid); }
+
+        .hero-visual-wrapper { flex: 0.8; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+        .profile-container { position: relative; width: 280px; height: 280px; }
+        
+        .profile-pic {
+            width: 100%; height: 100%; object-fit: cover;
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation: morph 8s ease-in-out infinite;
+            border: 4px solid var(--card-bg); box-shadow: var(--shadow); transition: border 0.3s ease;
+        }
+        @keyframes morph {
+            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+            100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        }
+
+        .social-row { display: flex; gap: 20px; justify-content: center; }
+        .social-link {
+            width: 50px; height: 50px; border-radius: 12px;
+            background: var(--card-bg); border: var(--border); box-shadow: var(--shadow);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); font-size: 1.3rem; text-decoration: none; transition: 0.3s;
+        }
+        .social-link:hover { background: var(--primary-solid); color: #fff; transform: translateY(-5px); }
+
+        /* --- SEÇÕES GERAIS --- */
+        section { padding: 80px 0; }
+        .section-header { margin-bottom: 60px; text-align: center; }
+        .section-header h2 { font-size: 2.5rem; margin-bottom: 10px; }
+        .section-header p { color: var(--text-muted); }
+        .divider { height: 4px; width: 60px; background: var(--primary-gradient); margin: 20px auto; border-radius: 2px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+
+        /* --- SKILLS --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+        .skill-box {
+            background: var(--card-bg);
+            border: var(--border);
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: 0.3s;
+        }
+        .skill-box:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-solid);
+        }
+        .skill-icon {
+            font-size: 3rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        .skill-box h3 { font-size: 1.2rem; margin-bottom: 5px; color: var(--text-main); }
+        .skill-box p { font-size: 0.9rem; color: var(--text-muted); }
+
+
+        /* --- PROJETOS --- */
+        .project-card {
+            display: block; text-decoration: none; background: var(--card-bg);
+            border: var(--border); border-radius: 20px; padding: 30px; box-shadow: var(--shadow);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;
+        }
+        .project-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: var(--primary-gradient); transform: scaleX(0); transform-origin: left; transition: 0.4s;
+        }
+        .project-card:hover { transform: translateY(-10px); }
+        .project-card:hover::before { transform: scaleX(1); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .folder-icon { font-size: 2.5rem; color: var(--primary-solid); }
+        .github-icon { color: var(--text-muted); font-size: 1.2rem; transition: 0.3s; }
+        .project-card:hover .github-icon { color: var(--primary-solid); }
+        .project-card h3 { color: var(--text-main); font-size: 1.4rem; margin-bottom: 10px; }
+        .project-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+        /* --- CERTIFICADOS --- */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .cert-card {
+            background: var(--card-bg);
+            border: var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .cert-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-solid);
+        }
+
+        /* Container da Miniatura */
+        .cert-thumb-container {
+            width: 100%;
+            height: 200px; /* Altura fixa */
+            overflow: hidden;
+            position: relative;
+            background-color: #f8fafc; /* Fundo leve para caso carregue lento */
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Configuração do PDF dentro da miniatura */
+        .cert-thumb-pdf {
+            width: 100%;
+            height: 140%; /* Um pouco maior para cortar as margens brancas do PDF */
+            border: none;
+            pointer-events: none; /* IMPEDE CLIQUE NO PDF (Importante para UX) */
+            overflow: hidden;
+            transform: translateY(-5px); /* Ajuste de posição */
+        }
+        /* Tenta esconder scrollbars nativas do iframe */
+        .cert-thumb-pdf::-webkit-scrollbar { display: none; }
+
+        .cert-card:hover .cert-thumb-pdf {
+            transform: translateY(-5px) scale(1.02); /* Leve zoom ao passar o mouse no card */
+            transition: transform 0.5s ease;
+        }
+
+        /* Detalhes do Certificado */
+        .cert-content {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cert-info { flex: 1; padding-right: 10px; }
+        .cert-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); line-height: 1.3; }
+        .cert-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 5px; }
+
+        /* Botão Olho */
+        .eye-btn {
+            width: 45px; height: 45px; border-radius: 50%;
+            background: var(--primary-solid); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; flex-shrink: 0; transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+            z-index: 2; /* Garante que fique sobreposto se necessário */
+        }
+        .eye-btn:hover { background: var(--secondary-solid); transform: scale(1.1); }
+
+        footer { text-align: center; padding: 50px 0; color: var(--text-muted); border-top: var(--border); font-size: 0.9rem; }
+        .reveal { opacity: 0; transform: translateY(30px); transition: 1s; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- MOBILE --- */
+        @media (max-width: 900px) {
+            nav { width: 90%; justify-content: space-between; padding: 15px 25px; }
+            .nav-links a { display: none; } 
+            .theme-btn { margin-left: auto; }
+            
+            .hero-content { flex-direction: column; text-align: center; gap: 40px;}
+            .hero-text { align-items: center; text-align: center; order: 1; }
+            .hero-text h1 { font-size: 2.5rem; }
+            .hero-text p { margin: 0 auto 30px auto; }
+            .hero-visual-wrapper { order: 2; }
+            .profile-container { width: 220px; height: 220px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fixed-bg"></div>
+    <div class="bg-overlay"></div>
+
+    <nav class="reveal">
+        <div class="logo">Wellington<span>.dev</span></div>
+        <div class="nav-links">
+            <a href="#especialidades">Skills</a>
+            <a href="#projetos">Projetos</a>
+            <a href="#certificados">Certificados</a>
+            
+            <button id="theme-toggle" class="theme-btn" title="Alternar Tema Escuro/Claro">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container hero-content">
+            
+            <div class="hero-text reveal">
+                <span style="color: var(--secondary-solid); font-weight: bold; letter-spacing: 2px;">OLÁ</span>
+                <h1>Eu sou <span class="typing-effect">Wellington.</span></h1>
+                <p>
+                    Estudante no <span class="highlight">SENAI Manuel Garcia Filho</span> transformando linhas de código em soluções. Focado em criar experiências digitais modernas e funcionais.
+                </p>
+            </div>
+
+            <div class="hero-visual-wrapper reveal">
+                <div class="profile-container">
+                    <img src="IMG_20250607_235447_687.webp" alt="Foto Wellington" class="profile-pic">
+                </div>
+
+                <div class="social-row">
+                    <a href="https://github.com" target="_blank" class="social-link" title="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="https://instagram.com/t0n_silvaaa" target="_blank" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/5511963100349" target="_blank" class="social-link" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="especialidades">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Minhas Especialidades</h2>
+                <div class="divider"></div>
+                <p>Tecnologias e ferramentas que utilizo no dia a dia.</p>
+            </div>
+
+            <div class="skills-grid reveal">
+                <div class="skill-box">
+                    <div class="skill-icon"><i class="fab fa-html5"></i></div>
+                    <h3>Full Stack</h3>
+                    <p>HTML, CSS, bancos de dados e Python</p>
+                </div>
+                <div class="skill-box">
+                    <div class="skill-icon"><i class="fas fa-database"></i></div>
+                    <h3>Banco de Dados</h3>
+                    <p>SQL e FireBase </p>
+                </div>
+                <div class="skill-box">
+                    <div class="skill-icon"><i class="fab fa-js"></i></div>
+                    <h3>JavaScript</h3>
+                    <p>Lógica e Interatividade</p>
+                </div>
+                <div class="skill-box">
+                    <div class="skill-icon"><i class="fas fa-tools"></i></div>
+                    <h3>Ferramentas</h3>
+                    <p>Git, GitHub, VS Code</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projetos">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Projetos Selecionados</h2>
+                <div class="divider"></div>
+                <p>Clique nos cards para acessar o repositório no GitHub.</p>
+            </div>
+
+            <div class="grid">
+                <a href="https://wellingtonmoreira2523-prog.github.io/Trabalho_interligado/" class="project-card reveal">
+                    <div class="card-top">
+                        <i class="far fa-folder folder-icon"></i>
+                        <i class="fab fa-github github-icon"></i>
+                    </div>
+                    <h3>Sistema de Treinamento</h3>
+                    <p>Dashboard administrativo completo com controle financeiro e gestão de usuários.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="certificados">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Certificações</h2>
+                <div class="divider"></div>
+                <p>Comprovações acadêmicas. Clique no botão de olho para abrir o arquivo completo.</p>
+            </div>
+
+            <div class="cert-grid">
+                
+                <div class="cert-card reveal">
+                    <div class="cert-thumb-container">
+                        <iframe 
+                            src="Excel_Básico-Certificado_2654524.pdf#toolbar=0&navpanes=0&scrollbar=0" 
+                            class="cert-thumb-pdf" 
+                            scrolling="no">
+                        </iframe>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-info">
+                            <div class="cert-title">Excel Básico</div>
+                            <div class="cert-subtitle">Produtividade</div>
+                        </div>
+                        <a href="Excel_Básico-Certificado_2654524.pdf" target="_blank" class="eye-btn" title="Abrir PDF Completo">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="cert-card reveal">
+                    <div class="cert-thumb-container">
+                        <iframe 
+                            src="Competência_Transversal___Segurança_no_Trabalho-Certificado_2658341.pdf#toolbar=0&navpanes=0&scrollbar=0" 
+                            class="cert-thumb-pdf" 
+                            scrolling="no">
+                        </iframe>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-info">
+                            <div class="cert-title">Segurança no Trabalho</div>
+                            <div class="cert-subtitle">Comp. Transversal</div>
+                        </div>
+                        <a href="Competência_Transversal___Segurança_no_Trabalho-Certificado_2658341.pdf" target="_blank" class="eye-btn" title="Abrir PDF Completo">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="cert-card reveal">
+                    <div class="cert-thumb-container">
+                        <iframe 
+                            src="FLUÊNCIA___FUNDAMENTOS_DA_INTELIGÊNCIA_ARTIFICIAL-Certificado_2658282.pdf#toolbar=0&navpanes=0&scrollbar=0" 
+                            class="cert-thumb-pdf" 
+                            scrolling="no">
+                        </iframe>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-info">
+                            <div class="cert-title">Fundamentos de IA</div>
+                            <div class="cert-subtitle">Fluência Digital</div>
+                        </div>
+                        <a href="FLUÊNCIA___FUNDAMENTOS_DA_INTELIGÊNCIA_ARTIFICIAL-Certificado_2658282.pdf" target="_blank" class="eye-btn" title="Abrir PDF Completo">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer id="contato">
+        <p>2025 &copy; Wellington. Código feito à mão.</p>
+    </footer>
+
+    <script>
+        // --- LÓGICA DO TEMA ESCURO/CLARO ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') {
+            body.classList.add('dark-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark'); 
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light'); 
+            }
+        });
+
+        // --- SCROLL ANIMATION ---
+        window.addEventListener('scroll', reveal);
+        function reveal(){
+            var reveals = document.querySelectorAll('.reveal');
+            for(var i = 0; i < reveals.length; i++){
+                var windowheight = window.innerHeight;
+                var revealtop = reveals[i].getBoundingClientRect().top;
+                var revealpoint = 150;
+                if(revealtop < windowheight - revealpoint){
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+        reveal();
+    </script>
+</body>
+</html>
